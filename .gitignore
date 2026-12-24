@@ -27,3 +27,9 @@ public/manifest.webmanifest
 # local build artifacts
 *.tsbuildinfo
 .vercel/
+.vercel
+.env*
+
+# ADDED_BY_VERCEL
+.vercel
+.env*.local
