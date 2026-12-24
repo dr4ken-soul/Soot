@@ -1,0 +1,52 @@
+file,column,units,description,source_or_derivation
+annual_flare_site_records.csv,flare_id,,Persistent MYC25Q4 flare-site identifier.,MYC25Q4 catalog / flare-year key
+annual_flare_site_records.csv,year,calendar year,"Year of the annual record, 2012-2025.",flare-year record
+annual_flare_site_records.csv,lat,decimal degrees,"Super-resolved site latitude, rounded to 4 decimals.",MYC25Q4 catalog
+annual_flare_site_records.csv,lon,decimal degrees,"Super-resolved site longitude, rounded to 4 decimals.",MYC25Q4 catalog
+annual_flare_site_records.csv,country_iso,code,Site-level country/area code. Existing ncei_iso is retained; the 21 blank upstream ncei_iso values in the harmonized catalog are filled from wb_country_allocated. SAUKWTNZ remains one site-level code.,harmonized MYC25Q4 taxonomy catalog
+annual_flare_site_records.csv,upstream_class,category,"oil, gas, or mixed-unknown.",WB-priority taxonomy
+annual_flare_site_records.csv,n_clear,overpasses,"Number of accepted clear overpasses. Nighttime overpass with solar zenith angle > 97 degrees, in which the site location falls inside a valid VIIRS M-band pixel (excluding bow-tie deleted pixels) and the VIIRS Cloud Mask classifies the pixel as confidently clear or probably clear.",sum of pooled flare-month records
+annual_flare_site_records.csv,n_det,detections,Accepted valid VNF detections assigned to the site's detection-association basin with a radiant-heat estimate.,sum of pooled flare-month records
+annual_flare_site_records.csv,months_detected,months,Observable calendar months with at least one valid detection.,pooled flare-month records
+annual_flare_site_records.csv,months_observable,months,Months with at least one accepted clear overpass or valid flare detection.,pooled flare-month records
+annual_flare_site_records.csv,bcm,BCM (annual volume),Annual clear-view flared-gas volume using the John Zink calibration.,pooled flare-year bcm_jz
+annual_flare_site_records.csv,regime,category,Persistence class from observable-month detection fraction and minimum coverage.,derived
+annual_country.csv,country_iso,code,Country/area key after accepted Q4 canonicalization. SAUKWTNZ is split 50:50 into SAU/KWT for country aggregation.,site-to-country allocation
+annual_country.csv,year,calendar year,Year.,site table
+annual_country.csv,bcm_total_night,BCM (annual volume),Total-night/all-detection sensitivity estimate aggregated using the final archive country allocation.,RH-total flare-year source preferred
+annual_country.csv,clear_fraction,fraction,"Accepted clear overpasses divided by nighttime overpasses that observe the site, aggregated to country-year support.",pooled flare-month support counts
+annual_country.csv,bcm_cedigaz,BCM (annual volume),Cedigaz-style calibration applied to the MYC25Q4 population.,flare-year record
+annual_country.csv,bcm,BCM (annual volume),Clear-view John Zink annual volume.,sum of site table under country allocation
+annual_country.csv,n_active,allocation-weighted sites,"Active-site count under country allocation; Saudi-Kuwait Neutral Zone sites contribute 0.5 to SAU and 0.5 to KWT, so this field can be fractional.",derived
+annual_global.csv,year,calendar year,Year.,key
+annual_global.csv,bcm_snpp,BCM (annual volume),Standalone annual estimate from SNPP over years available in the satellite-specific source series.,satellite-specific source records
+annual_global.csv,bcm_noaa20,BCM (annual volume),Standalone annual estimate from NOAA-20 over years available in the satellite-specific source series.,satellite-specific source records
+annual_global.csv,bcm_noaa21,BCM (annual volume),Standalone annual estimate from NOAA-21 over years available in the satellite-specific source series.,satellite-specific source records
+annual_global.csv,bcm_pooled_no_noaa21,BCM (annual volume),"2024-2025 NPP+NOAA-20 pooled counterfactual, reconstructed as an observation-weighted mean at flare-year level; NaN outside those years.",WB pooled reconstruction rule
+annual_global.csv,bcm_total_night,BCM (annual volume),Global total-night/all-detection sensitivity estimate.,RH-total flare-year source preferred
+annual_global.csv,bcm_cedigaz,BCM (annual volume),Global Cedigaz-style estimate for the MYC25Q4 population.,pooled flare-year record
+annual_global.csv,bcm_legacy,BCM (annual volume),"Legacy annual VNF upstream series used for Figure 16/legacy reconciliation. It retains the legacy product's source population, attribution, processing, satellite sampling, aggregation, and calibration and is not a recalibration of the MYC25Q4 population.",accepted legacy reconciliation source
+annual_global.csv,bcm_myc21_subset,BCM (annual volume),"Counterfactual MYC25Q4 annual volume from sites represented by MYC21, using current MYC25Q4 records and the John Zink calibration.",accepted catalog-aging source
+annual_global.csv,bcm,BCM (annual volume),Native pooled clear-view John Zink annual volume.,sum of site table
+monthly_global.csv,year,calendar year,Year.,key
+monthly_global.csv,month,1-12,Calendar month.,key
+monthly_global.csv,bcm,BCM (monthly volume),Integrated native pooled clear-view volume in the calendar month.,all/pooled flare-month records
+monthly_global.csv,bcm_snpp,BCM (monthly volume),Integrated SNPP-only monthly volume where the standalone satellite-specific series is available.,satellite-specific flare-month records
+monthly_global.csv,bcm_noaa20,BCM (monthly volume),Integrated NOAA-20-only monthly volume where the standalone satellite-specific series is available.,satellite-specific flare-month records
+monthly_global.csv,bcm_noaa21,BCM (monthly volume),Integrated NOAA-21-only monthly volume where the standalone satellite-specific series is available.,satellite-specific flare-month records
+monthly_global.csv,n_clear,overpasses,"Pooled accepted clear-overpass support. Nighttime overpass with solar zenith angle > 97 degrees, in which the site location falls inside a valid VIIRS M-band pixel (excluding bow-tie deleted pixels) and the VIIRS Cloud Mask classifies the pixel as confidently clear or probably clear.",pooled flare-month records
+monthly_selected_countries.csv,country_iso,code,"RUS, IRQ, VEN, LBY, or IRN.",accepted country allocation
+monthly_selected_countries.csv,year,calendar year,Year.,key
+monthly_selected_countries.csv,month,1-12,Calendar month.,key
+monthly_selected_countries.csv,bcm,BCM (monthly volume),Integrated pooled clear-view monthly volume.,pooled flare-month records
+monthly_selected_countries.csv,n_clear,overpasses,"Accepted pooled clear-overpass support. Nighttime overpass with solar zenith angle > 97 degrees, in which the site location falls inside a valid VIIRS M-band pixel (excluding bow-tie deleted pixels) and the VIIRS Cloud Mask classifies the pixel as confidently clear or probably clear.",pooled flare-month records
+monthly_validation_regions.csv,region,name,External validation region. Includes New Mexico statewide; Lea-Eddy is included as a labeled sensitivity series when available.,accepted regional validation cache
+monthly_validation_regions.csv,year,calendar year,Year.,key
+monthly_validation_regions.csv,month,1-12,Calendar month.,key
+monthly_validation_regions.csv,bcm_vnf,BCM (monthly volume),MYC25Q4 VNF volume for the validation region.,regional validation analysis
+monthly_validation_regions.csv,bcm_reported,BCM (monthly volume),Aggregated public regulatory reported volume.,regional validation analysis
+country_codes.csv,country_iso,code,Code appearing in the archive or a documented source alias.,harmonized MYC25Q4 catalog / explicit custom-code mapping
+country_codes.csv,country_name,,Human-readable country or custom-area name.,harmonized MYC25Q4 country fields
+country_codes.csv,code_type,category,"ISO3, custom, or source_alias.",derived
+country_codes.csv,canonical_or_allocation,,Canonical output code or allocation rule.,WB Q4 country rule
+country_codes.csv,notes,,Explanation for nonstandard codes.,WB Q4 country rule
