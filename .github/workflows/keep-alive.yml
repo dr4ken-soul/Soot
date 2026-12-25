@@ -1,0 +1,23 @@
+name: Supabase Keep-Alive
+
+# Pings the Supabase REST endpoint once a week so the free project stays warm
+# and is not paused for inactivity. Reads the project URL from a repository secret.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          if [ -z "$SUPABASE_URL" ]; then
+            echo "SUPABASE_URL secret is not set, nothing to ping."
+            exit 0
+          fi
+          curl -fsS "$SUPABASE_URL/rest/v1/" -o /dev/null -w "status=%{http_code}\n"

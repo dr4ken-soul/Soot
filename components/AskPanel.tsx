@@ -174,8 +174,9 @@ export function AskPanel({
 
       {pending ? (
         <div role="status" className="flex items-center gap-3">
-          <span aria-hidden className="inline-block h-4 w-24 animate-pulse rounded-sm bg-line-light" />
-          <span className="font-body text-sm text-rail-ink">Checking the published figures.</span>
+          <span aria-hidden className="inline-block h-4 w-24 animate-pulse rounded-sm bg-line-light motion-reduce:animate-none" />
+          <span className="hidden font-body text-sm text-rail-ink motion-reduce:inline">Loading</span>
+          <span className="font-body text-sm text-rail-ink motion-reduce:hidden">Checking the published figures.</span>
         </div>
       ) : null}
 

@@ -228,7 +228,7 @@ export function AppShell({
         </nav>
 
         <main className="relative h-full min-w-0">
-          <div className="absolute left-6 top-6 z-10 max-w-md animate-[fadein_200ms_ease-out] rounded-sm bg-ground/85 p-4 text-ink-dark backdrop-blur-sm">
+          <div className="absolute left-6 top-6 z-10 max-w-md animate-[fadein_200ms_ease-out] motion-reduce:animate-none rounded-sm bg-ground/85 p-4 text-ink-dark backdrop-blur-sm">
             <h1 className="font-display text-[28px] leading-[34px]">Where gas is burned, month by month</h1>
             <p className="mt-2 font-body text-base leading-6 text-ink-dark/90">
               Satellite estimates of flaring at sites worldwide, from 2012 to 2025.
@@ -310,7 +310,7 @@ export function AppShell({
 
           {loadingSites ? (
             <div className="absolute bottom-6 right-6 z-10 flex items-center gap-2 rounded-sm bg-ground/85 px-3 py-2 font-mono text-xs text-ink-dark">
-              <span className="inline-block h-4 w-4 animate-pulse rounded-sm bg-line-dark" aria-hidden />
+              <span className="inline-block h-4 w-4 animate-pulse rounded-sm bg-line-dark motion-reduce:animate-none" aria-hidden />
               Loading
             </div>
           ) : null}
@@ -396,7 +396,7 @@ export function AppShell({
               aria-expanded={hintExpanded}
               className="mt-1 inline-flex h-11 items-center gap-1 font-mono text-xs text-ink-dark"
             >
-              More <IconChevron className={`h-4 w-4 transition-transform ${hintExpanded ? 'rotate-180' : ''}`} />
+              More <IconChevron className={`h-4 w-4 transition-transform motion-reduce:transition-none ${hintExpanded ? 'rotate-180' : ''}`} />
             </button>
           </div>
 
