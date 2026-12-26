@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { IconAlert, IconCheck } from './icons';
+import { IconAlert, IconCheck, IconPin } from './icons';
+import { useFocusTrap } from './useFocusTrap';
 
 type Outcome =
   | { kind: 'idle' }
@@ -10,14 +11,26 @@ type Outcome =
 
 const MAX = 8 * 1024 * 1024;
 
+/**
+ * The two-step resident report flow: a photo, then a confirmed location.
+ * Sending always passes through the confirmation dialog, and one click cannot
+ * send twice. On the map screen the reader places the location by tapping the
+ * map; elsewhere the coordinates are typed.
+ * @param {object} props Location from the map, the location callback, whether a pin can be placed, and the phone close action.
+ * @returns {React.ReactNode} The report flow.
+ */
 export function ReportPanel({
   lat: latProp,
   lng: lngProp,
   onClosePhone,
+  onLocationChange,
+  pinHint,
 }: {
   lat: number | null;
   lng: number | null;
   onClosePhone?: () => void;
+  onLocationChange?: (lat: number | null, lng: number | null) => void;
+  pinHint?: 'map' | 'close-first';
 }) {
   const [step, setStep] = useState<1 | 2>(1);
   const [file, setFile] = useState<File | null>(null);
@@ -33,6 +46,7 @@ export function ReportPanel({
   const [online, setOnline] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
   const dialogHeading = useRef<HTMLHeadingElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
   const requestRef = useRef<string>(crypto.randomUUID());
 
@@ -54,6 +68,9 @@ export function ReportPanel({
       setLng(lngProp);
     }
   }, [latProp, lngProp]);
+
+  const cancelConfirmRef = useRef<() => void>(() => {});
+  useFocusTrap(confirming, dialogRef, () => cancelConfirmRef.current());
 
   useEffect(() => {
     if (confirming) dialogHeading.current?.focus();
@@ -84,6 +101,14 @@ export function ReportPanel({
   const cancelConfirm = () => {
     setConfirming(false);
     requestAnimationFrame(() => sendRef.current?.focus());
+  };
+  cancelConfirmRef.current = cancelConfirm;
+
+  /** Keeps the typed coordinates and the map pin in step. */
+  const setLatLng = (nextLat: number | null, nextLng: number | null) => {
+    setLat(nextLat);
+    setLng(nextLng);
+    onLocationChange?.(nextLat, nextLng);
   };
 
   const send = async () => {
@@ -135,6 +160,9 @@ export function ReportPanel({
           <p className="font-body text-base leading-6 text-rail-ink">
             Add a photo of the flare. Please leave out people and homes.
           </p>
+          <label htmlFor="report-photo" className="sr-only">
+            Photo of the flare
+          </label>
           <input
             ref={fileRef}
             id="report-photo"
@@ -174,7 +202,15 @@ export function ReportPanel({
           <p className="font-body text-base leading-6 text-rail-ink">
             Confirm the location. Your report appears on the map as a resident report.
           </p>
-          <p className="font-mono text-xs text-rail-muted">
+          {pinHint ? (
+            <p className="flex items-center gap-2 font-body text-sm text-rail-muted">
+              <IconPin className="h-5 w-5 shrink-0" aria-hidden />
+              {pinHint === 'map'
+                ? 'Tap the map to place the pin, or set the coordinates below.'
+                : 'Close this sheet to place a pin on the map, or set the coordinates below.'}
+            </p>
+          ) : null}
+          <p className="font-mono text-xs text-rail-muted" aria-live="polite">
             {lat !== null && lng !== null
               ? `${lat.toFixed(5)}, ${lng.toFixed(5)}`
               : 'No location selected. Drop a pin on the map, or set it below.'}
@@ -188,7 +224,7 @@ export function ReportPanel({
                 min={-90}
                 max={90}
                 value={lat ?? ''}
-                onChange={(e) => setLat(e.target.value === '' ? null : Number(e.target.value))}
+                onChange={(e) => setLatLng(e.target.value === '' ? null : Number(e.target.value), lng)}
                 className="h-11 rounded-sm border border-line-light bg-rail px-3 font-mono text-sm text-rail-ink"
               />
             </label>
@@ -200,7 +236,7 @@ export function ReportPanel({
                 min={-180}
                 max={180}
                 value={lng ?? ''}
-                onChange={(e) => setLng(e.target.value === '' ? null : Number(e.target.value))}
+                onChange={(e) => setLatLng(lat, e.target.value === '' ? null : Number(e.target.value))}
                 className="h-11 rounded-sm border border-line-light bg-rail px-3 font-mono text-sm text-rail-ink"
               />
             </label>
@@ -258,13 +294,14 @@ export function ReportPanel({
       {confirming ? (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-ground/70 p-4">
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="confirm-hide-title"
+            aria-labelledby="confirm-send-title"
             className="w-full max-w-md rounded-sm bg-rail p-6 text-rail-ink shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
           >
             <h2
-              id="confirm-hide-title"
+              id="confirm-send-title"
               ref={dialogHeading}
               tabIndex={-1}
               className="font-display text-[28px] leading-[34px]"

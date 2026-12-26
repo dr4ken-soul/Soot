@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { findSite, siteSeries, getManifest } from '@/lib/dataset';
 import { SiteDetailClient } from './SiteDetailClient';
 import { Footer } from '@/components/Footer';
+import { IconBack } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,10 +34,11 @@ export default async function SiteDetailPage({ params }: { params: Promise<{ id:
           href="/"
           className="inline-flex h-11 items-center gap-2 font-body text-sm text-rail-ink underline-offset-2 hover:underline"
         >
+          <IconBack className="h-5 w-5" />
           Back to map
         </a>
         <SiteDetailClient
-          data={{ site, unit: manifest.unit, series }}
+          data={{ site, unit: manifest.unit, release: manifest.release, series }}
           defaultYear={manifest.yearRange[1]}
         />
       </main>

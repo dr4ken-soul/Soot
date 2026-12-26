@@ -1,11 +1,11 @@
 name: Supabase Keep-Alive
 
-# Pings the Supabase REST endpoint once a week so the free project stays warm
+# Pings the Supabase REST endpoint once a day so the free project stays warm
 # and is not paused for inactivity. Reads the project URL from a repository secret.
 
 on:
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '37 6 * * *'
   workflow_dispatch:
 
 jobs:

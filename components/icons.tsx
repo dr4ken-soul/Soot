@@ -18,3 +18,5 @@ export const IconAlert = (p: P) => (<svg {...base} {...p}><path d="M12 4l9 16H3l
 export const IconClock = (p: P) => (<svg {...base} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>);
 export const IconFlare = (p: P) => (<svg {...base} {...p}><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-2 1-3 2-5 0 2 1 3 2 3 0-3 1-5 1-7z" /></svg>);
 export const IconChevron = (p: P) => (<svg {...base} {...p}><path d="M6 9l6 6 6-6" /></svg>);
+export const IconCloudOff = (p: P) => (<svg {...base} {...p}><path d="M4 4l16 16" /><path d="M7.5 18H6a4 4 0 0 1-.6-7.95" /><path d="M9 6.2A5.5 5.5 0 0 1 17.5 10a3.6 3.6 0 0 1 2.9 5.6" /><path d="M11 18h6" /></svg>);
+export const IconPin = (p: P) => (<svg {...base} {...p}><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>);

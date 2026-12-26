@@ -5,6 +5,7 @@ export type Site = {
   id: string;
   name: string;
   country: string;
+  countryName?: string;
   lat: number;
   lng: number;
 };

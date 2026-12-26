@@ -1,12 +1,13 @@
-'use client';
-
-import { useCallback, useState } from 'react';
-import { IconChevron } from './icons';
-
-export function Footer({ open }: { open?: boolean }) {
+/**
+ * The footer shown on every page: source, licence, basemap attribution and the
+ * closing report prompt. The licence line carries the `licence` anchor the
+ * footer's own Licence link points at.
+ * @returns {React.ReactNode} The footer.
+ */
+export function Footer() {
   return (
     <footer className="border-t border-line-light bg-rail px-6 py-10 text-rail-muted">
-      <nav className="mb-6 flex flex-wrap gap-4 font-body text-sm">
+      <nav className="mb-6 flex flex-wrap gap-4 font-body text-sm" aria-label="Footer">
         <a href="/method" className="text-rail-ink underline underline-offset-4">
           Method
         </a>
@@ -33,29 +34,5 @@ export function Footer({ open }: { open?: boolean }) {
         </a>
       </p>
     </footer>
-  );
-}
-
-export function Sheet({
-  titleId,
-  onClose,
-  children,
-  placement = 'right',
-}: {
-  titleId: string;
-  onClose?: () => void;
-  children: React.ReactNode;
-  placement?: 'right' | 'bottom' | 'top';
-}) {
-  const pos =
-    placement === 'bottom'
-      ? 'fixed inset-x-0 bottom-0 z-20 max-h-[70dvh] overflow-y-auto rounded-t-sm bg-rail p-4 pb-[env(safe-area-inset-bottom)] text-rail-ink shadow-[0_8px_24px_rgba(0,0,0,0.18)]'
-      : placement === 'top'
-        ? 'fixed inset-x-0 top-0 z-20 bg-rail p-6 text-rail-ink shadow-[0_8px_24px_rgba(0,0,0,0.18)]'
-        : 'flex h-full flex-col overflow-y-auto bg-rail text-rail-ink';
-  return (
-    <section aria-labelledby={titleId} className={pos}>
-      {children}
-    </section>
   );
 }

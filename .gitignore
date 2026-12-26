@@ -28,8 +28,10 @@ public/manifest.webmanifest
 *.tsbuildinfo
 .vercel/
 .vercel
-.env*
 
 # ADDED_BY_VERCEL
-.vercel
 .env*.local
+
+# the variable-name template is the only env file that is committed
+!.env.example
+test-results/

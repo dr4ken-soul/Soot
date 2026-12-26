@@ -4,20 +4,29 @@ import { useEffect, useRef } from 'react';
 
 export type Point = { year: number; volume: number | null };
 
+/**
+ * The yearly series for one site, drawn as inline SVG with no chart library.
+ * Gaps between years with figures are bridged with a dashed segment, and the
+ * selected year carries a larger marker with its figure beside it.
+ * @param {{ name: string, points: Point[], selectedYear: number, unit?: string }} props Site name, the full 2012 to 2025 series, the selected year and the volume unit.
+ * @returns {React.ReactNode} The chart, with a text equivalent in the figures table below it.
+ */
 export function SiteChart({
   name,
   points,
   selectedYear,
+  unit,
 }: {
   name: string;
   points: Point[];
   selectedYear: number;
+  unit?: string;
 }) {
   const pathRef = useRef<SVGPathElement>(null);
   const W = 312;
   const H = 132;
   const padL = 34;
-  const padR = 8;
+  const padR = 44;
   const padT = 10;
   const padB = 22;
 
@@ -90,6 +99,10 @@ export function SiteChart({
     el.style.strokeDashoffset = '0';
   }, [d, name]);
 
+  const selectedVolume = points.find((p) => p.year === selectedYear)?.volume;
+  const selected =
+    typeof selectedVolume === 'number' ? { year: selectedYear, volume: selectedVolume } : null;
+
   const label = peakYear
     ? `${name}, ${minYear} to ${maxYear}, peak year ${peakYear}`
     : `${name}, ${minYear} to ${maxYear}, no figures`;
@@ -99,18 +112,16 @@ export function SiteChart({
       role="img"
       aria-label={label}
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full"
-      preserveAspectRatio="none"
-      height={H}
+      className="h-auto w-full"
+      preserveAspectRatio="xMidYMid meet"
     >
-      <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#D8D5CC" strokeWidth="1" />
+      <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} className="stroke-line-light" strokeWidth="1" />
       {/* y axis: Volume label, mono xs (spec 5.2.1) */}
       <text
         x={4}
         y={padT + 8}
         textAnchor="start"
-        className="font-mono text-xs"
-        fill="#5C625E"
+        className="fill-rail-muted font-mono text-xs"
         fontSize="10"
       >
         Volume
@@ -121,8 +132,7 @@ export function SiteChart({
           x={i === 0 ? padL : i === 2 ? W - padR : x(yr)}
           y={H - 6}
           textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}
-          className="font-mono text-xs"
-          fill="#5C625E"
+          className="fill-rail-muted font-mono text-xs"
           fontSize="10"
         >
           {yr}
@@ -136,21 +146,21 @@ export function SiteChart({
           y1={g.y1}
           x2={g.x2}
           y2={g.y2}
-          stroke="#1A1D1B"
           strokeWidth="2"
           strokeDasharray="4 4"
           strokeLinecap="round"
-          className="motion-reduce:opacity-100"
+          className="stroke-rail-ink motion-reduce:opacity-100"
         />
       ))}
       <path
         ref={pathRef}
+        data-series="volume"
         d={d}
         fill="none"
-        stroke="#1A1D1B"
         strokeWidth="2"
         strokeLinejoin="round"
         strokeLinecap="round"
+        className="stroke-rail-ink"
       />
       {segments.flatMap((seg) =>
         seg.map((p) => (
@@ -159,12 +169,25 @@ export function SiteChart({
             cx={x(p.year)}
             cy={y(p.volume)}
             r={p.year === selectedYear ? 6 : 4}
-            fill={p.year === selectedYear ? '#FF7A1A' : '#1A1D1B'}
-            stroke={p.year === selectedYear ? '#1A1D1B' : 'none'}
             strokeWidth="1"
+            className={
+              p.year === selectedYear ? 'fill-flare stroke-rail-ink' : 'fill-rail-ink stroke-none'
+            }
           />
         )),
       )}
+      {selected ? (
+        <text
+          x={Math.min(x(selected.year) + 10, W - 2)}
+          y={Math.max(y(selected.volume) + 3, padT + 6)}
+          textAnchor={x(selected.year) > W - padR - 20 ? 'end' : 'start'}
+          className="fill-rail-ink font-mono text-xs tabular-nums"
+          fontSize="10"
+        >
+          {selected.volume.toLocaleString('en-GB', { maximumSignificantDigits: 3 })}
+          {unit ? ` ${unit}` : ''}
+        </text>
+      ) : null}
     </svg>
   );
 }

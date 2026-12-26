@@ -1,6 +1,5 @@
 import { classifyPhoto } from '@/lib/classify';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { env, missing } from '@/lib/env';
 import { jsonError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';

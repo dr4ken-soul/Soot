@@ -12,6 +12,10 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     const sb = supabaseBrowser();
+    if (!sb) {
+      setReady('expired');
+      return;
+    }
     sb.auth.getSession().then(({ data }) => {
       setReady(data.session ? 'ready' : 'expired');
     });
@@ -27,8 +31,13 @@ export default function ResetPasswordPage() {
       setError('Use at least 8 characters.');
       return;
     }
+    const sb = supabaseBrowser();
+    if (!sb) {
+      setError('This link has expired. Request a new one.');
+      return;
+    }
     setBusy(true);
-    const { error: err } = await supabaseBrowser().auth.updateUser({ password });
+    const { error: err } = await sb.auth.updateUser({ password });
     setBusy(false);
     if (err) {
       setError('This link has expired. Request a new one.');

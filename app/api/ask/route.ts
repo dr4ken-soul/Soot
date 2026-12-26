@@ -2,7 +2,7 @@ import { buildFiguresTable } from '@/lib/ask/table';
 import { SYSTEM_PROMPT } from '@/lib/ask/prompt';
 import { parseModelReply } from '@/lib/ask/parse';
 import { groqChat } from '@/lib/groq';
-import { env, missing } from '@/lib/env';
+import { missing } from '@/lib/env';
 import { jsonError } from '@/lib/http';
 
 export const dynamic = 'force-dynamic';

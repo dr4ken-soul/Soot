@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { IconClock } from './icons';
 
 type Answered = { status: 'answered'; question: string; answer: string; periodsCited: string[] };
 type Failed = { status: 'cannot_answer' | 'timeout' | 'error'; question: string; message?: string };
@@ -10,6 +11,13 @@ const CANNOT = 'The published figures cannot answer this question.';
 const TIMEOUT = 'This is taking longer than expected.';
 const ERROR = 'We could not answer right now. Try again.';
 
+/**
+ * The Ask panel: one question at a time, answered only from the published
+ * figures. Two answers may stack, each labelled with its own question, and a
+ * retry is offered after ten seconds of waiting.
+ * @param {object} props The years in scope, the shown year, the selected site and the phone close action.
+ * @returns {React.ReactNode} The Ask panel.
+ */
 export function AskPanel({
   defaultYears,
   year,
@@ -200,8 +208,17 @@ export function AskPanel({
               </>
             ) : (
               <>
-                <p role="status" className="mt-2 font-body text-base leading-6 text-rail-ink">
-                  {entry.status === 'cannot_answer' ? CANNOT : entry.status === 'timeout' ? TIMEOUT : entry.message || ERROR}
+                <p role="status" className="mt-2 flex items-start gap-2 font-body text-base leading-6 text-rail-ink">
+                  {entry.status === 'timeout' ? (
+                    <IconClock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+                  ) : null}
+                  <span>
+                    {entry.status === 'cannot_answer'
+                      ? CANNOT
+                      : entry.status === 'timeout'
+                        ? TIMEOUT
+                        : entry.message || ERROR}
+                  </span>
                 </p>
                 {retryable && entry.status !== 'cannot_answer' ? (
                   <button

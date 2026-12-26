@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { useFocusTrap } from './useFocusTrap';
 
 type Report = {
   id: string;
@@ -44,7 +45,7 @@ function useCooldown(email: string) {
 }
 
 export default function StaffArea() {
-  const [status, setStatus] = useState<'loading' | 'signedOut' | 'noStaff' | 'staff'>('loading');
+  const [status, setStatus] = useState<'loading' | 'signedOut' | 'noStaff' | 'staff' | 'unconfigured'>('loading');
   const [email, setEmail] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>('choose');
   const [formEmail, setFormEmail] = useState('');
@@ -58,7 +59,9 @@ export default function StaffArea() {
   const [hiding, setHiding] = useState(false);
   const [hideOutcome, setHideOutcome] = useState<string | null>(null);
   const dialogCloseRef = useRef<HTMLButtonElement>(null);
+  const hideDialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const chooseNewRef = useRef<HTMLButtonElement>(null);
   const cooldown = useCooldown(formEmail);
 
   const supabase = useCallback(() => supabaseBrowser(), []);
@@ -80,7 +83,6 @@ export default function StaffArea() {
   }, []);
 
   useEffect(() => {
-    void check();
     const url = new URL(window.location.href);
     const err = url.searchParams.get('error');
     if (err === 'link') {
@@ -88,6 +90,11 @@ export default function StaffArea() {
       setMode('create');
     }
     const sb = supabaseBrowser();
+    if (!sb) {
+      setStatus('unconfigured');
+      return;
+    }
+    void check();
     const { data: sub } = sb.auth.onAuthStateChange(() => {
       void check();
     });
@@ -116,18 +123,26 @@ export default function StaffArea() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [confirmId]);
 
-  // Escape closes the confirm dialog (and the signed-out dialog back to the opener).
+  const closeConfirm = useCallback(() => {
+    setConfirmId(null);
+    openerRef.current?.focus();
+  }, []);
+  useFocusTrap(confirmId !== null, hideDialogRef, closeConfirm);
+
+  // Escape in the signed-out dialog returns to the two choices, with focus back
+  // on the control that opened the form (gate G1).
   useEffect(() => {
+    if (status !== 'signedOut' || mode === 'choose') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (confirmId) {
-        setConfirmId(null);
-        openerRef.current?.focus();
-      }
+      setMode('choose');
+      setError(null);
+      setMessage(null);
+      requestAnimationFrame(() => chooseNewRef.current?.focus());
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [confirmId]);
+  }, [status, mode]);
 
   const createAccount = async () => {
     setError(null);
@@ -135,8 +150,10 @@ export default function StaffArea() {
       setError('Enter your email and a password of at least 8 characters.');
       return;
     }
+    const sb = supabase();
+    if (!sb) return;
     setBusy(true);
-    const { error: err } = await supabase().auth.signUp({
+    const { error: err } = await sb.auth.signUp({
       email: formEmail.trim(),
       password,
       options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/staff` },
@@ -151,9 +168,11 @@ export default function StaffArea() {
   };
 
   const signIn = async () => {
+    const sb = supabase();
+    if (!sb) return;
     setError(null);
     setBusy(true);
-    const { data, error: err } = await supabase().auth.signInWithPassword({
+    const { data, error: err } = await sb.auth.signInWithPassword({
       email: formEmail.trim(),
       password,
     });
@@ -180,13 +199,15 @@ export default function StaffArea() {
       setError('Enter your email first.');
       return;
     }
+    const sb = supabase();
+    if (!sb) return;
     setError(null);
     setBusy(true);
     const opts = { emailRedirectTo: `${window.location.origin}/auth/callback?next=/staff` };
     const { error: err } =
       kind === 'signup'
-        ? await supabase().auth.resend({ type: 'signup', email: formEmail.trim(), options: opts })
-        : await supabase().auth.resetPasswordForEmail(formEmail.trim(), {
+        ? await sb.auth.resend({ type: 'signup', email: formEmail.trim(), options: opts })
+        : await sb.auth.resetPasswordForEmail(formEmail.trim(), {
             redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
           });
     setBusy(false);
@@ -234,6 +255,17 @@ export default function StaffArea() {
     );
   }
 
+  if (status === 'unconfigured') {
+    return (
+      <section className="p-6">
+        <h1 className="font-display text-[28px] leading-[34px] text-rail-ink">Staff</h1>
+        <p role="status" className="mt-4 font-body text-base leading-6 text-rail-ink">
+          The account service is not configured on this deployment.
+        </p>
+      </section>
+    );
+  }
+
   if (status === 'noStaff') {
     return (
       <section className="p-6">
@@ -243,7 +275,7 @@ export default function StaffArea() {
         </p>
         <button
           type="button"
-          onClick={() => void supabase().auth.signOut().then(() => check())}
+          onClick={() => void supabase()?.auth.signOut().then(() => check())}
           className="mt-4 inline-flex h-11 items-center rounded-sm border border-rail-ink px-4 font-body text-sm text-rail-ink"
         >
           Sign out
@@ -259,7 +291,7 @@ export default function StaffArea() {
           <h1 className="font-display text-[28px] leading-[34px] text-rail-ink">Staff</h1>
           <button
             type="button"
-            onClick={() => void supabase().auth.signOut().then(() => check())}
+            onClick={() => void supabase()?.auth.signOut().then(() => check())}
             className="inline-flex h-11 items-center px-2 font-body text-sm underline underline-offset-2 text-rail-ink"
           >
             Sign out
@@ -327,10 +359,11 @@ export default function StaffArea() {
         {confirmId ? (
           <div className="fixed inset-0 z-30 flex items-center justify-center bg-ground/70 p-4">
             <div
+              ref={hideDialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby="hide-title"
-              className="w-full max-w-md rounded-sm bg-rail p-6 text-rail-ink"
+              className="w-full max-w-md rounded-sm bg-rail p-6 text-rail-ink shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
             >
               <h2 id="hide-title" className="font-display text-[28px] leading-[34px]">
                 Hide this report?
@@ -383,6 +416,7 @@ export default function StaffArea() {
         {mode === 'choose' ? (
           <div className="mt-4 flex flex-col gap-3">
             <button
+              ref={chooseNewRef}
               type="button"
               onClick={() => {
                 setMode('create');
