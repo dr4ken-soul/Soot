@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "npm run ingest && npm run generate-icons && npm run generate-pwa",
+    "prebuild": "npm run ingest && npm run generate-icons && npm run generate-pwa && node scripts/copy-map-worker.mjs",
     "build": "next build && npm run check-secrets",
     "check-secrets": "node scripts/check-secrets.mjs",
     "start": "next start",

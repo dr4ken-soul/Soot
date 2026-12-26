@@ -238,6 +238,10 @@ export default function MapStage({
     (async () => {
       const maplibre = await import('maplibre-gl');
       await import('maplibre-gl/dist/maplibre-gl.css');
+      // Bundled into a chunk, MapLibre resolves its tile worker against
+      // import.meta.url and lands on a path that does not exist, so the map
+      // draws nothing. Point it at the copy served from public/.
+      maplibre.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
       if (cancelled || !holder.current) return;
       const v = initialRef.current ?? WORLD;
       map = new maplibre.Map({
