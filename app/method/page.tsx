@@ -79,6 +79,29 @@ export default function MethodPage() {
               </div>
             ))}
           </div>
+        </figure>
+
+        <figure className="mt-12">
+          <picture>
+            <source srcSet="/mockups/m1-phone-map.webp" type="image/webp" />
+            <img
+              src="/mockups/m1-phone-map.png"
+              alt="Soot on a phone: the map at world view with the year select and zoom controls."
+              width={1200}
+              height={1500}
+              className="mx-auto block w-full max-w-[280px] rounded-sm"
+            />
+          </picture>
+          <picture>
+            <source srcSet="/mockups/m3-laptop-shell.webp" type="image/webp" />
+            <img
+              src="/mockups/m3-laptop-shell.png"
+              alt="Soot on a laptop: the map with the side rail and site detail."
+              width={1500}
+              height={938}
+              className="mt-6 block w-full rounded-sm"
+            />
+          </picture>
           <figcaption className="mt-6 font-mono text-xs text-rail-muted">
             Screens captured from the live app.
           </figcaption>
