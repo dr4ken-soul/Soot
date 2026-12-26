@@ -15,7 +15,10 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: blob: https://*.supabase.co",
       "font-src 'self' data:",
       "connect-src 'self' https://tiles.openfreemap.org https://*.openfreemap.org https://*.supabase.co",
-      "worker-src 'self'",
+      // MapLibre GL builds its tile worker from a blob URL, so a worker-src of
+      // 'self' alone stops the map drawing anything at all.
+      "worker-src 'self' blob:",
+      "child-src 'self' blob:",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
