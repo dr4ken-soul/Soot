@@ -4,8 +4,9 @@ import { SiteChart, type Point } from './SiteChart';
 import { IconBack } from './icons';
 
 export type SiteDetailData = {
-  site: { id: string; name: string; country: string; lat: number; lng: number };
+  site: { id: string; name: string; country: string; countryName?: string; lat: number; lng: number };
   unit: string;
+  release?: string;
   series: Array<{ year: number; volume: number }>;
 };
 
@@ -51,12 +52,13 @@ export function SiteDetailPanel({
       ) : null}
       <h1 className="font-display text-[28px] leading-[34px] text-rail-ink">{data.site.name}</h1>
       <p className="font-mono text-xs text-rail-muted">
-        {data.site.country} · {data.site.lat.toFixed(2)}, {data.site.lng.toFixed(2)}
+        {data.site.countryName || data.site.country} · {data.site.lat.toFixed(2)},{' '}
+        {data.site.lng.toFixed(2)}
       </p>
       <p className="font-body text-sm text-rail-muted">
         Estimated volume by year, from satellite detections.
       </p>
-      <SiteChart name={data.site.name} points={points} selectedYear={year} />
+      <SiteChart name={data.site.name} points={points} selectedYear={year} unit={data.unit} />
       <div>
         <div className="grid grid-cols-[72px_1fr] items-baseline border-b border-line-light py-2 font-body text-xs uppercase tracking-wide text-rail-muted">
           <span>Year</span>
@@ -89,6 +91,9 @@ export function SiteDetailPanel({
       <p className="font-body text-xs text-rail-muted">
         Each figure shows its year. The unit is shown with each value.
       </p>
+      {data.release ? (
+        <p className="font-mono text-xs text-rail-muted">Release {data.release}.</p>
+      ) : null}
     </div>
   );
 }

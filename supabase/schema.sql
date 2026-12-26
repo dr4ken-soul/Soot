@@ -8,7 +8,7 @@ create table if not exists public.reports (
   lat double precision not null,
   lng double precision not null,
   note text,
-  classification jsonb,
+  classification text check (classification in ('flare', 'not_a_flare', 'unclear', 'not_classified')),
   submitted_at timestamptz not null default now(),
   label text not null default 'resident_report',
   state text not null default 'published' check (state in ('published', 'hidden'))
@@ -40,3 +40,28 @@ on conflict (id) do nothing;
 
 -- Photos are written and removed only by the server (service role).
 -- No storage policies are added, so no browser can list or read the bucket.
+
+-- If an earlier run created the table with classification as jsonb, bring it to text.
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'reports'
+      and column_name = 'classification' and data_type = 'jsonb'
+  ) then
+    alter table public.reports
+      alter column classification type text using trim(both '"' from classification::text);
+    alter table public.reports
+      add constraint reports_classification_check
+      check (classification in ('flare', 'not_a_flare', 'unclear', 'not_classified'));
+  end if;
+end $$;
+
+-- Private bucket for report photos. Photos are served only through short-lived
+-- signed URLs created by the server, and are removed when a report is hidden.
+insert into storage.buckets (id, name, public)
+values ('report-photos', 'report-photos', false)
+on conflict (id) do update set public = false;
+
+-- Row-level security is on for storage.objects by default and no policy is
+-- added here, so only the service role reaches the bucket.

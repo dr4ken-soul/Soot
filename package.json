@@ -5,14 +5,18 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "npm run ingest && npm run generate-icons && npm run generate-pwa",
-    "build": "next build",
+    "build": "next build && npm run check-secrets",
+    "check-secrets": "node scripts/check-secrets.mjs",
     "start": "next start",
     "lint": "next build 2>/dev/null && echo 'build passed as lint proxy'",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "ingest": "node scripts/ingest.mjs",
     "generate-icons": "node scripts/generate-icons.mjs",
-    "generate-pwa": "node scripts/generate-pwa.mjs"
+    "generate-pwa": "node scripts/generate-pwa.mjs",
+    "e2e": "playwright test",
+    "e2e:desktop": "playwright test --project=desktop",
+    "e2e:phone": "playwright test --project=phone"
   },
   "dependencies": {
     "next": "16.5.3",

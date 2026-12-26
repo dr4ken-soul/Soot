@@ -101,6 +101,7 @@ for (const r of sitesCsv.rows) {
       id,
       name: `Flare site ${r.flare_id}`,
       country: r.country_iso,
+      countryName: countryName[r.country_iso] || r.country_iso,
       lat,
       lng,
     });

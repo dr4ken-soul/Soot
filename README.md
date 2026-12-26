@@ -27,7 +27,7 @@ Next.js 16, Tailwind v4, MapLibre GL JS, Supabase (reports, photos, staff auth),
 ## Local setup
 
 ```bash
-cp .env.example .env
+cp .env.example .env.local
 npm install
 npm run build
 npm start
@@ -39,7 +39,7 @@ npm start
 
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `APP_ORIGIN`.
 
-Supabase needs the `reports` and `staff_members` tables and a private `report-photos` bucket. Staff access is a row in `staff_members` with the person's auth user ID. A weekly GitHub workflow (`.github/workflows/keep-alive.yml`) pings Supabase so the free project stays awake.
+Supabase needs the `reports` and `staff_members` tables and a private `report-photos` bucket. Staff access is a row in `staff_members` with the person's auth user ID. A daily GitHub workflow (`.github/workflows/keep-alive.yml`) pings Supabase so the free project stays awake.
 
 ## Basemap fallback
 
@@ -49,14 +49,33 @@ If the OpenFreeMap style does not load within 8 seconds, the map switches to a b
 
 ```bash
 npx tsc --noEmit
+```
+
+```bash
 npm run build
+```
+
+```bash
 npm test
 ```
 
-21 tests across `tests/api.test.ts` and `tests/ask-parse.test.ts`.
+```bash
+npm run e2e
+```
+
+`npm test` runs 21 unit tests across `tests/api.test.ts` and `tests/ask-parse.test.ts`. `npm run e2e`
+runs the Playwright suite in `tests/e2e` against the production build, at both approved breakpoints
+(390px and desktop), and includes an axe scan of every route. The map page carries the full hidden
+site list, so its scan takes a few minutes. Set `CHROMIUM_PATH` when the browser lives outside the
+npm cache, and `E2E_BASE_URL` to run against a server that is already up. The account gates need
+Supabase keys: without them the staff page reports that the account service is not configured and
+those tests are skipped.
 
 ## Supabase schema (one-time)
 
-Run `supabase/schema.sql` in the Supabase SQL editor. It creates the `reports` and `staff_members` tables (no policies, so only the service role reaches them), the private `report-photos` bucket, and nothing else.
+Run `supabase/schema.sql` in the Supabase SQL editor. It creates the `reports` and `staff_members`
+tables with row-level security on and no policies, so only the service role reaches them, grants the
+service role its table privileges, brings an older `classification` column from `jsonb` to text, and
+registers the private `report-photos` bucket. Confirm in Storage that the bucket is private.
 
 Then, to make yourself staff: sign up at `/staff`, copy your user id from Supabase Authentication > Users, and insert one row into `staff_members` (user_id).

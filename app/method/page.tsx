@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer';
+import { getManifest } from '@/lib/dataset';
 
 export const metadata: Metadata = {
   title: 'Method · Soot',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default function MethodPage() {
+  const manifest = getManifest();
   return (
     <div className="flex min-h-dvh flex-col bg-rail text-rail-ink">
       <main className="mx-auto w-full max-w-prose px-6 py-16">
@@ -33,6 +35,11 @@ export default function MethodPage() {
         <h2 className="mt-12 mb-4 font-display text-[28px] leading-[34px]">How often they update</h2>
         <p className="mt-4 font-body text-base leading-7 text-rail-ink">
           The dataset covers 2012 to 2025. Newer figures appear only when a new release is published.
+        </p>
+        <p className="mt-4 font-mono text-sm text-rail-muted">
+          Release {manifest.release}. Unit: {manifest.unit}. {manifest.sites.toLocaleString('en-GB')}{' '}
+          sites, {manifest.annualRows.toLocaleString('en-GB')} annual rows,{' '}
+          {manifest.monthlyRows.toLocaleString('en-GB')} monthly rows.
         </p>
 
         <h2 className="mt-12 mb-4 font-display text-[28px] leading-[34px]">Photo reports</h2>
@@ -82,28 +89,57 @@ export default function MethodPage() {
         </figure>
 
         <figure className="mt-12">
-          <picture>
-            <source srcSet="/mockups/m1-phone-map.webp" type="image/webp" />
-            <img
-              src="/mockups/m1-phone-map.png"
-              alt="Soot on a phone: the map at world view with the year select and zoom controls."
-              width={1200}
-              height={1500}
-              className="mx-auto block w-full max-w-[280px] rounded-sm"
-            />
-          </picture>
+          <div className="flex flex-wrap justify-center gap-6">
+            <picture>
+              <source srcSet="/mockups/m1-phone-map.webp" type="image/webp" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/mockups/m1-phone-map.png"
+                alt="A phone showing the Soot map at world view, with flare points, the year select and the zoom controls."
+                width={1200}
+                height={1500}
+                className="h-auto w-full max-w-[280px] rounded-sm"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <picture>
+              <source srcSet="/mockups/m2-phone-report.webp" type="image/webp" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/mockups/m2-phone-report.png"
+                alt="A phone showing step 2 of the report flow, with a location placed and the note field."
+                width={1200}
+                height={1500}
+                className="h-auto w-full max-w-[280px] rounded-sm"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </div>
+          <figcaption className="mt-4 font-body text-sm text-rail-muted">
+            Screens captured from the live app, December 2026. Device blockout built for this project
+            in Blender, so no third-party device model is used.
+          </figcaption>
+        </figure>
+
+        <figure className="mt-12">
           <picture>
             <source srcSet="/mockups/m3-laptop-shell.webp" type="image/webp" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/mockups/m3-laptop-shell.png"
-              alt="Soot on a laptop: the map with the side rail and site detail."
+              alt="A laptop showing the three-column desktop layout: the side navigation, the map and the site detail in the right column."
               width={1500}
               height={938}
-              className="mt-6 block w-full rounded-sm"
+              className="h-auto w-full rounded-sm"
+              loading="lazy"
+              decoding="async"
             />
           </picture>
-          <figcaption className="mt-6 font-mono text-xs text-rail-muted">
-            Screens captured from the live app.
+          <figcaption className="mt-4 font-body text-sm text-rail-muted">
+            Screens captured from the live app, December 2026. Device blockout built for this project
+            in Blender, so no third-party device model is used.
           </figcaption>
         </figure>
 

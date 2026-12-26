@@ -8,6 +8,7 @@ export default function Home() {
   return (
     <AppShell
       unit={ds.unit}
+      release={ds.release}
       minVolume={ds.minVolume}
       maxVolume={ds.maxVolume}
       yearsDefault={ds.yearRange[1]}
